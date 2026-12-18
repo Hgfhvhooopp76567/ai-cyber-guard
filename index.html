@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Cyber Guard - Dual Agent Security</title>
+  <title>AI Cyber Guard - Automated Security</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 14px; }
@@ -29,7 +29,7 @@
 <body>
   <div class="container">
     <h1>🛡️ AI Cyber Guard</h1>
-    <p class="sub">2-एजेंट ऑटोमैटिक सिस्टम: Watchman (Groq) + Advisor (Gemini)</p>
+    <p class="sub">ऑटोमैटिक सिक्योरिटी सिस्टम: Vajra AI + Kavach AI</p>
 
     <input type="text" id="urlInput" placeholder="वेबसाइट लिखें (जैसे: example.com)" />
 
@@ -38,7 +38,7 @@
       <span>मैं पुष्टि करता/करती हूँ कि यह मेरी वेबसाइट है या मेरे पास इसकी सुरक्षा जांच की अनुमति है।</span>
     </label>
 
-    <button id="scanBtn" onclick="startScan()">दोनों AI एजेंट्स से स्कैन शुरू करें</button>
+    <button id="scanBtn" onclick="startScan()">AI सिक्योरिटी स्कैन शुरू करें</button>
     <div id="errorBox" class="error"></div>
 
     <div id="resultBox" style="display:none;">
@@ -48,12 +48,12 @@
       </div>
 
       <div class="card watchman">
-        <h3 style="color:#fbbf24;">⚡ एजेंट 1: Watchman अलर्ट (Groq AI)</h3>
+        <h3 style="color:#fbbf24;">⚡ Vajra AI — तुरंत खतरा अलर्ट</h3>
         <div id="watchmanReport" class="report"></div>
       </div>
 
       <div class="card advisor">
-        <h3 style="color:#38bdf8;">🤖 एजेंट 2: समाधान रिपोर्ट (Gemini AI)</h3>
+        <h3 style="color:#38bdf8;">🛡️ Kavach AI — सुरक्षा और समाधान रिपोर्ट</h3>
         <div id="advisorReport" class="report"></div>
       </div>
     </div>
@@ -81,7 +81,7 @@
       if (!authorized) { err.textContent = "आगे बढ़ने के लिए अनुमति वाला बॉक्स टिक करें।"; return; }
 
       btn.disabled = true;
-      btn.textContent = "दोनों AI एजेंट्स जांच कर रहे हैं (10-15 सेकंड)...";
+      btn.textContent = "Vajra AI और Kavach AI जांच कर रहे हैं...";
 
       try {
         const resp = await fetch("/api/scan", {
@@ -114,9 +114,10 @@
         err.textContent = e.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "दोनों AI एजेंट्स से स्कैन शुरू करें";
+        btn.textContent = "AI सिक्योरिटी स्कैन शुरू करें";
       }
     }
   </script>
 </body>
 </html>
+<!-- END -->
