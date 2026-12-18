@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Cyber Guard - Dual Agent Security</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 14px; }
+    .container { max-width: 700px; margin: 16px auto; background: #111827; padding: 22px; border-radius: 16px; border: 1px solid #1f2937; }
+    h1 { margin: 0 0 6px; color: #38bdf8; font-size: 1.55rem; }
+    p.sub { margin: 0 0 18px; color: #94a3b8; font-size: 0.92rem; }
+    input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 14px; }
+    label.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: #cbd5e1; margin-bottom: 18px; cursor: pointer; }
+    button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #334155; cursor: not-allowed; }
+    .card { margin-top: 18px; padding: 16px; border-radius: 12px; background: #0f172a; border: 1px solid #1e293b; }
+    .watchman { border-left: 4px solid #f59e0b; }
+    .advisor { border-left: 4px solid #38bdf8; }
+    .score { font-size: 2rem; font-weight: 700; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; margin: 4px 6px 4px 0; }
+    .ok { background: #14532d; color: #86efac; }
+    .bad { background: #7f1d1d; color: #fca5a5; }
+    .report { white-space: pre-wrap; line-height: 1.65; color: #e2e8f0; font-size: 0.94rem; }
+    .error { color: #f87171; margin-top: 12px; font-size: 0.92rem; }
+    h3 { margin: 0 0 10px; font-size: 1.08rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛡️ AI Cyber Guard</h1>
+    <p class="sub">2-एजेंट ऑटोमैटिक सिस्टम: Watchman (Groq) + Advisor (Gemini)</p>
+
+    <input type="text" id="urlInput" placeholder="वेबसाइट लिखें (जैसे: example.com)" />
+
+    <label class="check">
+      <input type="checkbox" id="authCheck" />
+      <span>मैं पुष्टि करता/करती हूँ कि यह मेरी वेबसाइट है या मेरे पास इसकी सुरक्षा जांच की अनुमति है।</span>
+    </label>
+
+    <button id="scanBtn" onclick="startScan()">दोनों AI एजेंट्स से स्कैन शुरू करें</button>
+    <div id="errorBox" class="error"></div>
+
+    <div id="resultBox" style="display:none;">
+      <div class="card">
+        <div>सिक्योरिटी स्कोर: <span id="scoreVal" class="score">0/100</span></div>
+        <div id="checksList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card watchman">
+        <h3 style="color:#fbbf24;">⚡ एजेंट 1: Watchman अलर्ट (Groq AI)</h3>
+        <div id="watchmanReport" class="report"></div>
+      </div>
+
+      <div class="card advisor">
+        <h3 style="color:#38bdf8;">🤖 एजेंट 2: समाधान रिपोर्ट (Gemini AI)</h3>
+        <div id="advisorReport" class="report"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function addBadge(parent, label, isOk) {
+      const span = document.createElement("span");
+      span.className = "badge " + (isOk ? "ok" : "bad");
+      span.textContent = (isOk ? "✅ " : "❌ ") + label;
+      parent.appendChild(span);
+    }
+
+    async function startScan() {
+      const url = document.getElementById("urlInput").value.trim();
+      const authorized = document.getElementById("authCheck").checked;
+      const btn = document.getElementById("scanBtn");
+      const err = document.getElementById("errorBox");
+      const resBox = document.getElementById("resultBox");
+
+      err.textContent = "";
+      resBox.style.display = "none";
+
+      if (!url) { err.textContent = "कृपया वेबसाइट का नाम डालें।"; return; }
+      if (!authorized) { err.textContent = "आगे बढ़ने के लिए अनुमति वाला बॉक्स टिक करें।"; return; }
+
+      btn.disabled = true;
+      btn.textContent = "दोनों AI एजेंट्स जांच कर रहे हैं (10-15 सेकंड)...";
+
+      try {
+        const resp = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, authorized })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "स्कैन में त्रुटि आई।");
+
+        const scoreEl = document.getElementById("scoreVal");
+        scoreEl.textContent = data.score + "/100";
+        scoreEl.style.color = data.score >= 70 ? "#22c55e" : (data.score >= 40 ? "#facc15" : "#f87171");
+
+        const list = document.getElementById("checksList");
+        list.innerHTML = "";
+        addBadge(list, "SSL / HTTPS", data.details.ssl.valid);
+        addBadge(list, "SPF (Email)", data.details.email_security.spf);
+        addBadge(list, "DMARC (Phishing)", data.details.email_security.dmarc);
+
+        const hdrs = data.details.headers.security_headers || {};
+        for (const [k, v] of Object.entries(hdrs)) {
+          addBadge(list, k, v);
+        }
+
+        document.getElementById("watchmanReport").textContent = data.watchman_report;
+        document.getElementById("advisorReport").textContent = data.advisor_report;
+        resBox.style.display = "block";
+      } catch (e) {
+        err.textContent = e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "दोनों AI एजेंट्स से स्कैन शुरू करें";
+      }
+    }
+  </script>
+</body>
+</html>
