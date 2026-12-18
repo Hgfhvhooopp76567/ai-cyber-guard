@@ -3,69 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Cyber Guard - Automated Security</title>
+  <title>AI Cyber Guard — Verified Passive Audit</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 14px; }
-    .container { max-width: 700px; margin: 16px auto; background: #111827; padding: 22px; border-radius: 16px; border: 1px solid #1f2937; }
-    h1 { margin: 0 0 6px; color: #38bdf8; font-size: 1.55rem; }
-    p.sub { margin: 0 0 18px; color: #94a3b8; font-size: 0.92rem; }
-    input[type="text"] { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 14px; }
-    label.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: #cbd5e1; margin-bottom: 18px; cursor: pointer; }
-    button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    button:disabled { background: #334155; cursor: not-allowed; }
-    .card { margin-top: 18px; padding: 16px; border-radius: 12px; background: #0f172a; border: 1px solid #1e293b; }
-    .watchman { border-left: 4px solid #f59e0b; }
-    .advisor { border-left: 4px solid #38bdf8; }
-    .score { font-size: 2rem; font-weight: 700; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; margin: 4px 6px 4px 0; }
-    .ok { background: #14532d; color: #86efac; }
-    .bad { background: #7f1d1d; color: #fca5a5; }
-    .report { white-space: pre-wrap; line-height: 1.65; color: #e2e8f0; font-size: 0.94rem; }
-    .error { color: #f87171; margin-top: 12px; font-size: 0.92rem; }
-    h3 { margin: 0 0 10px; font-size: 1.08rem; }
+    .container { max-width: 820px; margin: 14px auto; background: #111827; padding: 20px; border-radius: 16px; border: 1px solid #1f2937; }
+    h1 { margin: 0 0 6px; color: #38bdf8; font-size: 1.5rem; }
+    h2 { margin: 0 0 10px; font-size: 1.1rem; color: #f8fafc; }
+    h3 { margin: 14px 0 6px; font-size: 1rem; color: #93c5fd; }
+    p.sub { margin: 0 0 16px; color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+    input[type="text"] { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 12px; }
+    label.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.86rem; color: #cbd5e1; margin-bottom: 14px; cursor: pointer; line-height: 1.45; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .btn:disabled { background: #334155; cursor: not-allowed; }
+    .btn-pdf { width: auto; padding: 10px 16px; background: #0f766e; font-size: 0.9rem; margin-top: 10px; }
+    .card { margin-top: 16px; padding: 16px; border-radius: 12px; background: #0f172a; border: 1px solid #1e293b; }
+    .score-num { font-size: 1.9rem; font-weight: 700; }
+    .meta { font-size: 0.82rem; color: #94a3b8; margin-top: 6px; line-height: 1.5; word-break: break-word; }
+    .tbl-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+    th { color: #94a3b8; font-weight: 600; white-space: nowrap; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+    .t-pass { background: #14532d; color: #86efac; }
+    .t-warn { background: #713f12; color: #fde047; }
+    .t-fail { background: #7f1d1d; color: #fca5a5; }
+    .t-info { background: #1e3a5f; color: #93c5fd; }
+    .t-blocked, .t-error { background: #334155; color: #f8fafc; }
+    .vajra { border-left: 4px solid #f59e0b; }
+    .kavach { border-left: 4px solid #38bdf8; }
+    .scope { border-left: 4px solid #64748b; font-size: 0.84rem; color: #cbd5e1; line-height: 1.55; }
+    .fix-item { border-top: 1px solid #1e293b; padding-top: 10px; margin-top: 10px; }
+    .fix-item:first-of-type { border-top: none; padding-top: 0; margin-top: 6px; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; color: #e2e8f0; white-space: pre-wrap; margin: 6px 0; }
+    code { background: #1e293b; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    .md-body { line-height: 1.65; font-size: 0.92rem; color: #e2e8f0; }
+    .md-body ul, .md-body ol { margin: 6px 0 8px 20px; padding: 0; }
+    .md-body li { margin: 4px 0; }
+    .md-body p { margin: 6px 0; }
+    .error { color: #f87171; margin-top: 10px; font-size: 0.9rem; }
+    .notice { font-size: 0.78rem; color: #94a3b8; margin: 8px 0 0; line-height: 1.45; }
+    .banner-warn { background: #1e293b; border: 1px solid #f59e0b; color: #fde68a; padding: 11px 13px; border-radius: 10px; margin-top: 10px; font-size: 0.88rem; line-height: 1.5; }
+    .print-only { display: none; }
+
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; padding: 0; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; border-bottom: 2px solid #0284c7; padding-bottom: 8px; margin-bottom: 12px; }
+      .container { max-width: 100%; margin: 0; padding: 0; background: #fff; border: none; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; color: #0f172a !important; }
+      h1, h2, h3 { color: #0f172a !important; }
+      .meta, .scope, .md-body, td { color: #1e293b !important; }
+      th { color: #334155 !important; border-bottom: 1px solid #94a3b8; }
+      td { border-bottom: 1px solid #e2e8f0; }
+      pre { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+      code { background: #f1f5f9 !important; color: #0f172a !important; }
+      .tag { border: 1px solid #94a3b8; }
+      .t-pass { background: #dcfce7 !important; color: #166534 !important; }
+      .t-warn { background: #fef9c3 !important; color: #854d0e !important; }
+      .t-fail { background: #fee2e2 !important; color: #991b1b !important; }
+      .t-info { background: #dbeafe !important; color: #1e40af !important; }
+      .t-blocked, .t-error { background: #e2e8f0 !important; color: #334155 !important; }
+      .banner-warn { background: #fef9c3 !important; color: #713f12 !important; border-color: #ca8a04 !important; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>🛡️ AI Cyber Guard</h1>
-    <p class="sub">ऑटोमैटिक सिक्योरिटी सिस्टम: Vajra AI + Kavach AI</p>
+    <div class="no-print">
+      <h1>🛡️ AI Cyber Guard</h1>
+      <p class="sub">प्रमाण-आधारित पैसिव सिक्योरिटी ऑडिट — Vajra AI + Kavach AI</p>
 
-    <input type="text" id="urlInput" placeholder="वेबसाइट लिखें (जैसे: example.com)" />
+      <input type="text" id="urlInput" placeholder="वेबसाइट लिखें (जैसे: example.com)" />
 
-    <label class="check">
-      <input type="checkbox" id="authCheck" />
-      <span>मैं पुष्टि करता/करती हूँ कि यह मेरी वेबसाइट है या मेरे पास इसकी सुरक्षा जांच की अनुमति है।</span>
-    </label>
+      <label class="check">
+        <input type="checkbox" id="authCheck" />
+        <span>मैं पुष्टि करता/करती हूँ कि यह मेरी वेबसाइट है या मेरे पास इसकी पैसिव जांच की लिखित अनुमति है।</span>
+      </label>
 
-    <button id="scanBtn" onclick="startScan()">AI सिक्योरिटी स्कैन शुरू करें</button>
-    <div id="errorBox" class="error"></div>
+      <button class="btn" id="scanBtn" onclick="startScan()">सत्यापित पैसिव स्कैन शुरू करें</button>
+      <p class="notice">यह टूल केवल सार्वजनिक SSL, HTTP हेडर्स और DNS रिकॉर्ड देखता है। किसी सरकारी या अन्य अनधिकृत साइट पर बिना अनुमति स्कैन न करें।</p>
+      <div id="errorBox" class="error"></div>
+    </div>
 
     <div id="resultBox" style="display:none;">
+      <div class="print-only">
+        <h1 style="margin:0; font-size:1.4rem;">AI Cyber Guard — पैसिव सिक्योरिटी ऑडिट रिपोर्ट</h1>
+        <div id="printMeta" class="meta"></div>
+      </div>
+
       <div class="card">
-        <div>सिक्योरिटी स्कोर: <span id="scoreVal" class="score">0/100</span></div>
-        <div id="checksList" style="margin-top:12px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:0.85rem; color:#94a3b8;">पैसिव सिक्योरिटी स्कोर</div>
+            <div id="scoreVal" class="score-num">—</div>
+          </div>
+          <button class="btn btn-pdf no-print" onclick="window.print()">📄 PDF रिपोर्ट प्रिंट / सेव करें</button>
+        </div>
+        <div id="incompleteBanner" class="banner-warn" style="display:none;"></div>
+        <div id="metaBox" class="meta"></div>
       </div>
 
-      <div class="card watchman">
-        <h3 style="color:#fbbf24;">⚡ Vajra AI — तुरंत खतरा अलर्ट</h3>
-        <div id="watchmanReport" class="report"></div>
+      <div class="card">
+        <h2>📋 प्रमाणित तकनीकी जांच (बिना AI — लाइव Evidence)</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>जांच</th><th>स्थिति</th><th>अंक</th><th>देखा गया असली डेटा (Evidence)</th></tr>
+            </thead>
+            <tbody id="evidenceBody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="card advisor">
-        <h3 style="color:#38bdf8;">🛡️ Kavach AI — सुरक्षा और समाधान रिपोर्ट</h3>
-        <div id="advisorReport" class="report"></div>
+      <div class="card" id="fixesCard" style="display:none;">
+        <h2>🔧 सत्यापित सुधार गाइड (सही Nginx / Apache / DNS सिंटैक्स)</h2>
+        <div id="fixesBody"></div>
+      </div>
+
+      <div class="card vajra">
+        <h2 style="color:#fbbf24;">⚡ Vajra AI — तथ्य-आधारित सारांश</h2>
+        <div id="watchmanReport" class="md-body"></div>
+      </div>
+
+      <div class="card kavach">
+        <h2 style="color:#38bdf8;">🛡️ Kavach AI — सरल हिंदी व्याख्या</h2>
+        <div id="advisorReport" class="md-body"></div>
+      </div>
+
+      <div class="card scope">
+        <strong>स्पष्ट सीमाएँ (Scope & Limitations):</strong> यह रिपोर्ट केवल बाहरी सार्वजनिक SSL/TLS, HTTP रिस्पॉन्स हेडर्स और DNS (SPF/DMARC/MX) की पैसिव जांच पर आधारित है। इसमें वेबसाइट के सोर्स कोड, लॉगिन सिस्टम, डेटाबेस या सक्रिय हमलों (SQLi/XSS/Penetration Test) की जांच शामिल नहीं है। किसी भी गंभीर कार्रवाई या आधिकारिक रिपोर्टिंग से पहले योग्य विशेषज्ञ द्वारा मैन्युअल सत्यापन आवश्यक है।
       </div>
     </div>
   </div>
 
   <script>
-    function addBadge(parent, label, isOk) {
-      const span = document.createElement("span");
-      span.className = "badge " + (isOk ? "ok" : "bad");
-      span.textContent = (isOk ? "✅ " : "❌ ") + label;
-      parent.appendChild(span);
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+
+    function fmtInline(text) {
+      const codes = [];
+      let out = esc(text).replace(/`([^`]+)`/g, (_, c) => {
+        codes.push(`<code>${c}</code>`);
+        return `@@CODE_${codes.length - 1}@@`;
+      });
+      out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+      return out.replace(/@@CODE_(\d+)@@/g, (_, i) => codes[Number(i)]);
+    }
+
+    function renderMarkdownSafe(md) {
+      const lines = String(md ?? "").replace(/\r\n/g, "\n").split("\n");
+      let html = "", inCode = false, listType = null;
+      const closeList = () => { if (listType) { html += `</${listType}>`; listType = null; } };
+
+      for (const raw of lines) {
+        const line = raw.trimEnd();
+        if (line.trim().startsWith("```")) {
+          closeList();
+          html += inCode ? "</pre>" : "<pre>";
+          inCode = !inCode;
+          continue;
+        }
+        if (inCode) { html += esc(raw) + "\n"; continue; }
+        const t = line.trim();
+        if (!t) { closeList(); continue; }
+        if (/^#{1,4}\s+/.test(t)) {
+          closeList();
+          html += `<h3>${fmtInline(t.replace(/^#{1,4}\s+/, ""))}</h3>`;
+        } else if (/^[-*•]\s+/.test(t)) {
+          if (listType !== "ul") { closeList(); html += "<ul>"; listType = "ul"; }
+          html += `<li>${fmtInline(t.replace(/^[-*•]\s+/, ""))}</li>`;
+        } else if (/^\d+\.\s+/.test(t)) {
+          if (listType !== "ol") { closeList(); html += "<ol>"; listType = "ol"; }
+          html += `<li>${fmtInline(t.replace(/^\d+\.\s+/, ""))}</li>`;
+        } else {
+          closeList();
+          html += `<p>${fmtInline(t)}</p>`;
+        }
+      }
+      closeList();
+      if (inCode) html += "</pre>";
+      return html;
+    }
+
+    const STATUS_LABEL = {
+      pass: "PASS", warn: "WARN", fail: "FAIL",
+      info: "INFO", blocked: "BLOCKED", error: "ERROR"
+    };
 
     async function startScan() {
       const url = document.getElementById("urlInput").value.trim();
@@ -81,7 +207,7 @@
       if (!authorized) { err.textContent = "आगे बढ़ने के लिए अनुमति वाला बॉक्स टिक करें।"; return; }
 
       btn.disabled = true;
-      btn.textContent = "Vajra AI और Kavach AI जांच कर रहे हैं...";
+      btn.textContent = "सत्यापित पैसिव जांच चल रही है...";
 
       try {
         const resp = await fetch("/api/scan", {
@@ -93,28 +219,54 @@
         if (!resp.ok) throw new Error(data.detail || "स्कैन में त्रुटि आई।");
 
         const scoreEl = document.getElementById("scoreVal");
-        scoreEl.textContent = data.score + "/100";
-        scoreEl.style.color = data.score >= 70 ? "#22c55e" : (data.score >= 40 ? "#facc15" : "#f87171");
-
-        const list = document.getElementById("checksList");
-        list.innerHTML = "";
-        addBadge(list, "SSL / HTTPS", data.details.ssl.valid);
-        addBadge(list, "SPF (Email)", data.details.email_security.spf);
-        addBadge(list, "DMARC (Phishing)", data.details.email_security.dmarc);
-
-        const hdrs = data.details.headers.security_headers || {};
-        for (const [k, v] of Object.entries(hdrs)) {
-          addBadge(list, k, v);
+        const banner = document.getElementById("incompleteBanner");
+        if (data.scan_complete && data.score !== null) {
+          scoreEl.textContent = `${data.score}/100 (${data.risk_level})`;
+          scoreEl.style.color = data.score >= 80 ? "#22c55e" : (data.score >= 50 ? "#facc15" : "#f87171");
+          banner.style.display = "none";
+        } else {
+          scoreEl.textContent = "अधूरा स्कैन (स्कोर जारी नहीं)";
+          scoreEl.style.color = "#f59e0b";
+          banner.textContent = `कारण: ${data.block_or_error_reason || "वेबसाइट के फ़ायरवॉल/नेटवर्क ने जांच रोकी।"} — गलत अलार्म से बचने के लिए कोई नकली कम स्कोर नहीं दिया गया है। केवल नीचे दी गई सफल SSL/DNS जांच पर भरोसा करें और बाकी जांच मैन्युअल रूप से करवाएँ।`;
+          banner.style.display = "block";
         }
 
-        document.getElementById("watchmanReport").textContent = data.watchman_report;
-        document.getElementById("advisorReport").textContent = data.advisor_report;
+        const metaText = `डोमेन: ${data.domain} | मुख्य डोमेन: ${data.org_domain} | IP: ${(data.ips || []).join(", ")} | HTTP: ${data.http_status ?? "N/A"} | समय: ${data.timestamp} | मूल्यांकित अंक: ${data.earned}/${data.applicable_max}`;
+        document.getElementById("metaBox").textContent = metaText;
+        document.getElementById("printMeta").textContent = metaText;
+
+        const tbody = document.getElementById("evidenceBody");
+        tbody.innerHTML = "";
+        for (const c of (data.checks || [])) {
+          const tr = document.createElement("tr");
+          const pts = c.max_pts > 0 ? `${c.earned}/${c.max_pts}` : "—";
+          tr.innerHTML = `<td><strong>${esc(c.name)}</strong></td><td><span class="tag t-${esc(c.status)}">${esc(STATUS_LABEL[c.status] || c.status)}</span></td><td style="white-space:nowrap;">${esc(pts)}</td><td>${esc(c.evidence)}</td>`;
+          tbody.appendChild(tr);
+        }
+
+        const fixesCard = document.getElementById("fixesCard");
+        const fixesBody = document.getElementById("fixesBody");
+        fixesBody.innerHTML = "";
+        if ((data.verified_fixes || []).length > 0) {
+          for (const fx of data.verified_fixes) {
+            const div = document.createElement("div");
+            div.className = "fix-item";
+            div.innerHTML = `<strong>${esc(fx.title)}</strong><div class="meta">${esc(fx.note)}</div><pre>${esc(fx.snippet)}</pre>`;
+            fixesBody.appendChild(div);
+          }
+          fixesCard.style.display = "block";
+        } else {
+          fixesCard.style.display = "none";
+        }
+
+        document.getElementById("watchmanReport").innerHTML = renderMarkdownSafe(data.watchman_report);
+        document.getElementById("advisorReport").innerHTML = renderMarkdownSafe(data.advisor_report);
         resBox.style.display = "block";
       } catch (e) {
         err.textContent = e.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "AI सिक्योरिटी स्कैन शुरू करें";
+        btn.textContent = "सत्यापित पैसिव स्कैन शुरू करें";
       }
     }
   </script>
