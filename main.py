@@ -86,38 +86,67 @@ def calculate_score(ssl_res: dict, hdr_res: dict, dns_res: dict) -> int:
     return score
 
 
-def run_groq_watchman(domain: str, score: int, data: dict) -> str:
+def run_vajra_agent(domain: str, score: int, data: dict) -> str:
     key = os.getenv("GROQ_API_KEY")
     if not key:
-        return "GROQ_API_KEY सेट नहीं है।"
-    payload = {
-        "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-        "messages": [
-            {"role": "system", "content": "तुम एक तेज़ Cybersecurity Watchman AI हो। 4-5 छोटी लाइनों में सरल हिंदी में बताओ: 1) खतरे का स्तर (LOW/MEDIUM/HIGH), 2) सबसे बड़े 2-3 Red Flags।"},
-            {"role": "user", "content": f"Domain: {domain}, Score: {score}/100, Data: {json.dumps(data, ensure_ascii=False)}"},
-        ],
-        "temperature": 0.2,
-        "max_tokens": 300,
-    }
-    try:
-        r = requests.post("https://api.groq.com/openai/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=15)
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"]
-    except Exception as e:
-        return f"Watchman Agent (Groq) एरर: {e}"
+        return "Vajra AI की API Key सेट नहीं है।"
+    hdrs = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    models = []
+    if os.getenv("GROQ_MODEL"):
+        models.append(os.getenv("GROQ_MODEL"))
+    else:
+        try:
+            mr = requests.get("https://api.groq.com/openai/v1/models", headers=hdrs, timeout=10)
+            if mr.ok:
+                ids = [m["id"] for m in mr.json().get("data", []) if m.get("id")]
+                bad = ("whisper", "tts", "guard", "embed", "playai", "orpheus", "audio", "safeguard", "rerank")
+                chat = [m for m in ids if not any(b in m.lower() for b in bad)]
+                for pref in ("llama-4", "llama-3.3", "llama-3.1", "llama", "qwen", "gpt"):
+                    for m in chat:
+                        if pref in m.lower() and m not in models:
+                            models.append(m)
+                for m in chat:
+                    if m not in models:
+                        models.append(m)
+        except Exception:
+            pass
+    if not models:
+        models = ["llama-3.1-8b-instant"]
+
+    last_err = ""
+    for model_name in models[:5]:
+        payload = {
+            "model": model_name,
+            "messages": [
+                {"role": "system", "content": "तुम Vajra AI हो—एक तेज़ Cybersecurity Threat Alert एजेंट। 4-5 छोटी लाइनों में सरल हिंदी में बताओ: 1) खतरे का स्तर (LOW/MEDIUM/HIGH), 2) सबसे बड़े 2-3 Red Flags।"},
+                {"role": "user", "content": f"Domain: {domain}, Score: {score}/100, Data: {json.dumps(data, ensure_ascii=False)}"},
+            ],
+            "temperature": 0.2,
+            "max_tokens": 300,
+        }
+        try:
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=hdrs, json=payload, timeout=15)
+            if r.ok:
+                text = r.json()["choices"][0]["message"].get("content") or ""
+                if text:
+                    return text
+            last_err = f"{model_name} ({r.status_code}): {r.text[:180]}"
+        except Exception as e:
+            last_err = str(e)
+    return f"Vajra AI एरर: {last_err}"
 
 
-def run_gemini_advisor(domain: str, score: int, data: dict, alert: str) -> str:
+def run_kavach_agent(domain: str, score: int, data: dict, alert: str) -> str:
     key = os.getenv("GEMINI_API_KEY")
     if not key:
-        return "GEMINI_API_KEY सेट नहीं है।"
-    prompt = f"तुम सीनियर Cybersecurity Advisor हो। वेबसाइट: {domain} (Score: {score}/100)\nWatchman अलर्ट: {alert}\nडेटा: {json.dumps(data, ensure_ascii=False)}\nसरल हिंदी में बताओ: 1) इन कमज़ोरियों से क्या नुकसान हो सकता है, 2) ठीक करने के स्टेप-बाय-स्टेप उपाय।"
+        return "Kavach AI की API Key सेट नहीं है।"
+    prompt = f"तुम Kavach AI हो—एक सीनियर Cybersecurity Advisor। वेबसाइट: {domain} (Score: {score}/100)\nVajra AI अलर्ट: {alert}\nडेटा: {json.dumps(data, ensure_ascii=False)}\nसरल हिंदी में बताओ: 1) इन कमज़ोरियों से क्या नुकसान हो सकता है, 2) ठीक करने के स्टेप-बाय-स्टेप उपाय।"
     try:
         client = genai.Client(api_key=key)
-        resp = client.models.generate_content(model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), contents=prompt)
-        return resp.text or "Advisor रिपोर्ट तैयार नहीं हो सकी।"
+        resp = client.models.generate_content(model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), contents=prompt)
+        return resp.text or "Kavach AI रिपोर्ट तैयार नहीं हो सकी।"
     except Exception as e:
-        return f"Advisor Agent (Gemini) एरर: {e}"
+        return f"Kavach AI एरर: {e}"
 
 
 @app.get("/")
@@ -134,7 +163,7 @@ def scan_website(req: ScanRequest):
     ssl_res, hdr_res, dns_res = check_ssl(domain), check_headers(domain), check_email_dns(domain)
     score = calculate_score(ssl_res, hdr_res, dns_res)
     summary = {"domain": domain, "ip": ip, "ssl": ssl_res, "headers": hdr_res, "email_security": dns_res}
-    watchman = run_groq_watchman(domain, score, summary)
-    advisor = run_gemini_advisor(domain, score, summary, watchman)
+    watchman = run_vajra_agent(domain, score, summary)
+    advisor = run_kavach_agent(domain, score, summary, watchman)
     return {"domain": domain, "score": score, "details": summary, "watchman_report": watchman, "advisor_report": advisor}
 # END
